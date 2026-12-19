@@ -7,6 +7,10 @@
 #include "../include/Library.h"
 #include "Logger.h"
 
+#ifdef _WIN32
+#include <malloc.h>
+#endif
+
 void* DefaultAllocate(size_t size)
 {
 	return malloc(size);
@@ -19,14 +23,20 @@ void DefaultDeallocate(void* ptr)
 
 void* DefaultAllocateAligned(size_t size, size_t alignment)
 {
-    return aligned_alloc(alignment,size);
-//	return aligned_malloc(size, alignment);
+#ifdef _WIN32
+    return _aligned_malloc(size, alignment);
+#else
+    return aligned_alloc(alignment, size);
+#endif
 }
 
 void DefaultDeallocateAligned(void* ptr)
 {
+#ifdef _WIN32
+    _aligned_free(ptr);
+#else
     free(ptr);
-//	aligned_free(ptr);
+#endif
 }
 
 Voxels::VoxelsAllocate_f voxel_allocate = &DefaultAllocate;

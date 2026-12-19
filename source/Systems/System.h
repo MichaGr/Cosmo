@@ -56,7 +56,7 @@ protected: //variables
 
     static float m_deltaTime;
     static float m_elapsedTime;
-    ComponentBitset *m_componentBitset;
+    ComponentBitset *m_componentBitset = nullptr;
     World           *m_world;
     sf::Clock       *m_clock;
     float       m_totalFrameTime;

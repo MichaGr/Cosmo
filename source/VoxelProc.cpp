@@ -19,6 +19,13 @@ VoxelProc::~VoxelProc()
 
 }
 
+float VoxelProc::sampleDensity(const glm::vec3& position) const
+{
+    const glm::vec3 point = position * 0.5f;
+    return glm::dot(m_plane, glm::vec4(point, 1.0f))
+        + glm::perlin(point * m_params.DimensionFactor) * m_params.ScaleFactor * 4.0f;
+}
+
 void VoxelProc::GetSurface(float xStart, float xEnd, float xStep,
                            float yStart, float yEnd, float yStep,
                            float zStart, float zEnd, float zStep,
@@ -27,24 +34,14 @@ void VoxelProc::GetSurface(float xStart, float xEnd, float xStep,
                            unsigned char *blend)
 {
     auto id = 0;
-    static const int DFACT = 2;
 
-    for (auto z = zStart / DFACT; z < zEnd / DFACT; z += zStep / DFACT)
+    for (auto z = zStart; z < zEnd; z += zStep)
     {
-        for (auto y = yStart / DFACT; y < yEnd / DFACT; y += yStep / DFACT)
+        for (auto y = yStart; y < yEnd; y += yStep)
         {
-            for (auto x = xStart / DFACT; x < xEnd / DFACT; x += xStep / DFACT)
+            for (auto x = xStart; x < xEnd; x += xStep)
             {
-                glm::vec4 point = glm::vec4(x, y, z, 1);
-//				auto density = XMVectorGetX(XMPlaneDot(m_plane, point));
-                //TODO: suche plane dot equ aus directx in glm, oder selbst schreiben
-                auto density = glm::dot(m_plane,point);
-                density += glm::perlin(glm::vec3(
-                    x * m_params.DimensionFactor,
-                    y * m_params.DimensionFactor,
-                    z * m_params.DimensionFactor)) * m_params.ScaleFactor * 4;
-
-                output[id] = density;
+                output[id] = sampleDensity(glm::vec3(x, y, z));
                 if (materialId != nullptr)
                 {
                     materialId[id] = 0;

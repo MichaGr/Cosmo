@@ -16,8 +16,6 @@
 #include <SFML/OpenGL.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
-#include "EntitySpawner/TerrainSpawner.h"
-#include "EntitySpawner/PlayerSpawner.h"
 #include "EventManager/EventQueue.h"
 
 namespace Cosmo
@@ -220,7 +218,7 @@ private:
     std::unique_ptr<ComponentPoolManager> m_manager;
 
     std::vector<std::unique_ptr<System> > m_systems;
-    Systems::RenderSystem *m_renderSystem;
+    Systems::RenderSystem *m_renderSystem = nullptr;
 
     std::bitset<maxSystems>             m_systemsBitSet;
     std::array<System *, maxSystems>    m_systemsArray;

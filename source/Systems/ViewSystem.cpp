@@ -33,12 +33,12 @@ ViewSystem::init(World *world)
     m_camera = m_world->getCamera();
     m_view   = m_world->getView();
 
-    m_camera->position  = glm::vec3(1.0f, 10.0f, -3.0f);
+    m_camera->position  = glm::vec3(1.0f, 13.0f, -12.0f);
     m_camera->direction = glm::vec3(1.0f, 0.0f, 0.0f);
     m_camera->up        = glm::vec3(0.0f, 1.0f, 0.0f);
 
     m_camera->horizontalAngle = 0.0f;
-    m_camera->verticalAngle   = 0.0f;
+    m_camera->verticalAngle   = -6.5f;
     m_camera->maxSpeed        = 0.25f;
     m_camera->zoom            = 1.0f;
     m_camera->speed           = glm::vec3(1.0f, 1.0f, 1.0f);

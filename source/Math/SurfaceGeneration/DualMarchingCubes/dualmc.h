@@ -73,6 +73,7 @@ public:
     /// vertices to quads.
     /// The quad mesh either uses shared vertex indices or is a quad soup if
     /// desired.
+    // firstX and firstZ skip leading samples retained for neighboring cell lookups.
     void build(
         VolumeDataType const * data,
         int32_t const dimX, int32_t const dimY, int32_t const dimZ,
@@ -80,7 +81,9 @@ public:
         bool const generateManifold,
         bool const generateSoup,
         std::vector<Vertex> & vertices,
-        std::vector<Quad> & quads
+        std::vector<Quad> & quads,
+        int32_t const firstX = 0,
+        int32_t const firstZ = 0
         )
     {
         this->dims[0] = dimX;
@@ -95,9 +98,9 @@ public:
 
         // generate quad soup or shared vertices quad list
         if(generateSoup) {
-            buildQuadSoup(iso,vertices,quads);
+            buildQuadSoup(iso,vertices,quads,firstX,firstZ);
         } else {
-            buildSharedVerticesQuads(iso,vertices,quads);
+            buildSharedVerticesQuads(iso,vertices,quads,firstX,firstZ);
         }
     }
 
@@ -107,7 +110,9 @@ private:
     void buildSharedVerticesQuads(
         VolumeDataType const iso,
         std::vector<Vertex> & vertices,
-        std::vector<Quad> & quads
+        std::vector<Quad> & quads,
+        int32_t const firstX,
+        int32_t const firstZ
         )
     {
         int32_t const reducedX = dims[0] - 2;
@@ -119,9 +124,9 @@ private:
         pointToIndex.clear();
 
         // iterate voxels
-        for(int32_t z = 0; z < reducedZ; ++z)
+        for(int32_t z = firstZ; z < reducedZ; ++z)
             for(int32_t y = 0; y < reducedY; ++y)
-                for(int32_t x = 0; x < reducedX; ++x) {
+                for(int32_t x = firstX; x < reducedX; ++x) {
                     // construct quads for x edge
                     if(z > 0 && y > 0) {
                         bool const entering = data[gA(x,y,z)] < iso && data[gA(x+1,y,z)] >= iso;
@@ -185,7 +190,9 @@ private:
     void buildQuadSoup(
         VolumeDataType const iso,
         std::vector<Vertex> & vertices,
-        std::vector<Quad> & quads
+        std::vector<Quad> & quads,
+        int32_t const firstX,
+        int32_t const firstZ
         )
     {
         int32_t const reducedX = dims[0] - 2;
@@ -199,9 +206,9 @@ private:
         int pointCode;
 
         // iterate voxels
-        for(int32_t z = 0; z < reducedZ; ++z)
+        for(int32_t z = firstZ; z < reducedZ; ++z)
             for(int32_t y = 0; y < reducedY; ++y)
-                for(int32_t x = 0; x < reducedX; ++x) {
+                for(int32_t x = firstX; x < reducedX; ++x) {
                     // construct quad for x edge
                     if(z > 0 && y > 0) {
                         // is edge intersected?

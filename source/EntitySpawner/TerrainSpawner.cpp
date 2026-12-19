@@ -15,9 +15,9 @@ namespace Cosmo
 
 	namespace Spawner
 	{
-		void TerrainSpawner::init(World* world)
+		void TerrainSpawner::init(ComponentPoolManager* manager)
 		{
-			m_world = world;
+			m_manager = manager;
 			std::cout << "after noise generation" << std::endl;
 			generator = MathLib::PerlinNoise(4);
 			m_resolution = 1;
@@ -298,36 +298,36 @@ namespace Cosmo
 					EntityID id;
 #pragma omp critical 
 					{
-						id = m_world->getManager()->createNewEntity();
+						id = m_manager->createNewEntity();
 						m_chunk->addBlockId(id);
 						m_meshCreator.addBlock(x, (int)res, y);
 					}
 
-                    m_world->getManager()->addComponent<Components::Position>(id).set(x + m_chunk->getPosition().x * Cosmo::chunkSize,
+                    m_manager->addComponent<Components::Position>(id).set(x + m_chunk->getPosition().x * Cosmo::chunkSize,
 						res,
                         y + m_chunk->getPosition().z * Cosmo::chunkSize);
  
-					m_world->getManager()->addComponent<Components::Collider>(id);
-					m_world->getManager()->getComponent<Components::Collider>(id).aabb.pos = glm::vec3({ x,res,y });
-					m_world->getManager()->getComponent<Components::Collider>(id).aabb.size = glm::vec3({ m_resolution,m_resolution,m_resolution });
+					m_manager->addComponent<Components::Collider>(id);
+					m_manager->getComponent<Components::Collider>(id).aabb.pos = glm::vec3(x, res, y);
+					m_manager->getComponent<Components::Collider>(id).aabb.size = glm::vec3(m_resolution);
 
-					m_world->getManager()->addComponent<Components::Scale>(id).set(m_resolution, m_resolution, m_resolution);
+					m_manager->addComponent<Components::Scale>(id).set(m_resolution, m_resolution, m_resolution);
 
-					m_world->getManager()->addComponent<Components::Color>(id);
+					m_manager->addComponent<Components::Color>(id);
 					if (res > 0)
 					{
 						//vec4(0.6,0.7,0.5,1)
 						glm::vec3 c = lerp<glm::vec3>(glm::vec3({ 0.2f, 0.8f, 0.4f }), glm::vec3({ 0.4f,0.8f,0.1f }), float(res) / 16.0f);
-						m_world->getManager()->getComponent<Components::Color>(id).set(c.x, c.y, c.z);
+						m_manager->getComponent<Components::Color>(id).set(c.x, c.y, c.z);
 					}
 					else
 					{
 						//vec4(0.2, 0.8, 0.4, 1)
 						glm::vec3 c = lerp <glm::vec3>(glm::vec3({ 0.2f, 0.8f, 0.4f }), glm::vec3({ 0.0f,0.4f,0.2f }), float(res) / -8.0f);
-						m_world->getManager()->getComponent<Components::Color>(id).set(c.x, c.y, c.z);
+						m_manager->getComponent<Components::Color>(id).set(c.x, c.y, c.z);
 					}
 
-					m_world->getManager()->finalizeEntity(id);
+					m_manager->finalizeEntity(id);
 				}
 			}
 		}

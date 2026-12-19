@@ -8,7 +8,7 @@
 #include <map>
 #include <iostream>
 #include "utils.h"
-#include "config.h"
+#include "CosmoConfig.h"
 namespace Cosmo
 {
 	class Program

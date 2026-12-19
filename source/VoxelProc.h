@@ -21,6 +21,8 @@ public:
     VoxelProc(const glm::vec3& normal, float d, const ProceduralParams& params);
     virtual ~VoxelProc();
 
+    float sampleDensity(const glm::vec3& position) const;
+
     void GetSurface(float xStart, float xEnd, float xStep,
                             float yStart, float yEnd, float yStep,
                             float zStart, float zEnd, float zStep,

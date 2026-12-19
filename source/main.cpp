@@ -3,6 +3,7 @@
 #include "Forward.h"
 #include "../glm-0.9.9.3/glm/gtc/matrix_transform.hpp"
 #include <iostream>
+#include <exception>
 #include "Memory/PoolManager.h"
 #include <chrono>
 #include "SFML/Graphics/RectangleShape.hpp"
@@ -458,7 +459,16 @@ int main()
 	//return 0;
 
 
-	Cosmo::Game game;
-	game.init();
-	game.run();
+    try
+    {
+        Cosmo::Game game;
+        game.init();
+        game.run();
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << error.what() << std::endl;
+        return 1;
+    }
+    return 0;
 }

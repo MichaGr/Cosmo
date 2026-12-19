@@ -27,6 +27,8 @@ public: //methods
 private: //variables
 
     sf::RenderWindow *m_window;
+    bool m_dragging = false;
+    sf::Vector2i m_previous;
 };
 
 } //namespace Systems

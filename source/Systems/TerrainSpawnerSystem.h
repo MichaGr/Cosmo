@@ -2,60 +2,38 @@
 #define TERRAINSPAWNERSYSTEM_H
 
 #include "System.h"
-#include "../EntitySpawner/TerrainSpawner.h"
-#include "../EntitySpawner/PlayerSpawner.h"
-#include "../Terrain/Chunk.h"
+
 #include <map>
-#include <vector>
 #include <queue>
+#include <utility>
+#include <vector>
 
 namespace Cosmo
 {
-
 namespace Systems
 {
-class TerrainSpawnerSystem
-        : public System
+
+class TerrainSpawnerSystem : public System
 {
-public: //methods
-
+public:
     TerrainSpawnerSystem();
+    void init(World* world) override;
 
-    ~TerrainSpawnerSystem() override;
-
-    void init(World *world) override;
+private:
+    using ChunkPosition = std::pair<int, int>;
 
     void onUpdate() override;
+    ChunkPosition cameraChunk() const;
+    void queueChunks(ChunkPosition center);
+    EntityID generateChunk(ChunkPosition position);
 
-private: //methods
-
-    bool updatePlayerPosition();
-
-    bool updatePlayerChunkPosition();
-
-    void queueChunksForLoading();
-
-    void queueChunksForDeleting();
-
-    void deleteChunk();
-
-private: //variables
-
-    Spawner::TerrainSpawner *m_terrainSpawner;
-    Spawner::PlayerSpawner  *m_playerSpawner;
-    int size;
-
-    std::map<std::pair<int, int>, Terrain::Chunk> m_chunkLoaded;
-    std::queue<glm::ivec3>                        m_queueChunks;
-    std::queue<glm::ivec3>                        m_queueDeleteChunks;
-
-    glm::ivec3 m_oldPlayerPosition;
-    glm::ivec3 m_oldPlayerChunkPosition;
-    int        m_radius;
-
+    ChunkPosition m_centerChunk;
+    std::map<ChunkPosition, EntityID> m_loadedChunks;
+    std::queue<ChunkPosition> m_pendingChunks;
+    std::vector<EntityID> m_reusableEntities;
 };
 
-} //namespace Systems
-} //namespace Cosmo
+} // namespace Systems
+} // namespace Cosmo
 
-#endif //TERRAINSPAWNERSYSTEM_H
+#endif // TERRAINSPAWNERSYSTEM_H

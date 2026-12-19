@@ -2,6 +2,7 @@
 #define SIMPLEXNOISE_H
 
 #include <math.h>
+#include <array>
 namespace MathLib
 {
 	class SimplexNoise
@@ -9,9 +10,7 @@ namespace MathLib
 	public:
 
 		static double noise(double xin, double yin) {
-			int* perm = new int[512];
-
-			for (int i = 0; i < 512; i++) perm[i] = p[i & 255];
+			const auto& perm = permutation();
 			double n0, n1, n2; // Noise contributions from the three corners
 			// Skew the input space to determine which simplex cell we're in
 			double F2 = 0.5*(sqrt(3.0) - 1.0);
@@ -67,9 +66,7 @@ namespace MathLib
 		}
 
 		static double noise(double xin, double yin, double zin) {
-			int* perm = new int[512];
-
-			for (int i = 0; i < 512; i++) perm[i] = p[i & 255];
+			const auto& perm = permutation();
 			double n0, n1, n2, n3; // Noise contributions from the four corners
 			// Skew the input space to determine which simplex cell we're in
 			 double F3 = 1.0 / 3.0;
@@ -156,9 +153,7 @@ namespace MathLib
 		// 4D simplex noise
 		static double noise(double x, double y, double z, double w) {
 
-			int* perm = new int[512];
-
-			for (int i = 0; i < 512; i++) perm[i] = p[i & 255];
+			const auto& perm = permutation();
 			// The skewing and unskewing factors are hairy again for the 4D case
 			 double F4 = (sqrt(5.0) - 1.0) / 4.0;
 			 double G4 = (5.0 - sqrt(5.0)) / 20.0;
@@ -274,7 +269,6 @@ namespace MathLib
 				n4 = t4 * t4 * dot(grad4[gi4], x4, y4, z4, w4);
 			}
 			// Sum up and scale the result to cover the range [-1,1]
-			delete[] perm;
 			return 27.0 * (n0 + n1 + n2 + n3 + n4);
 		}
 
@@ -299,6 +293,16 @@ namespace MathLib
 		}
 
 	private:
+        static const std::array<int, 512>& permutation()
+        {
+            static const auto table = [] {
+                std::array<int, 512> values{};
+                for (int i = 0; i < 512; ++i) values[i] = p[i & 255];
+                return values;
+            }();
+            return table;
+        }
+
 		static const int grad3[12][3];
 
 		static const int grad4[32][4];
@@ -309,7 +313,7 @@ namespace MathLib
 
 		static int fastfloor(double x)
 		{
-            return x > 0 ? int(x) : int(x - 1);
+            return static_cast<int>(floor(x));
 		}
 
 		static double dot(const int* g, double x, double y) 

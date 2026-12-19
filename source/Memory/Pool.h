@@ -9,7 +9,6 @@
 
 #include <iostream>
 #include <map>
-#include <omp.h>
 template<typename T, std::size_t maxObjects>
 class Pool : public BasePool
 {

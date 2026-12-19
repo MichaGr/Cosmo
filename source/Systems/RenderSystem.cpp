@@ -1,63 +1,6 @@
 #include "RenderSystem.h"
-#include "../utils.h"
 #include <iostream>
-#include "SFML/Graphics/CircleShape.hpp"
-
-#include "../Components/PositionComponent.h"
-#include "../Components/ColorComponent.h"
-
-#include "../Memory/PoolManager.h"
-#include "../Constants.h"
-
-#include "../config.h"
-#include "../../glm-0.9.9.3/glm/gtc/quaternion.hpp"
-
-#include "../Math/Noise/SimplexNoise.h"
-#include "VoxelProc.h"
-#include "Math/SurfaceGeneration/Voxels/include/Voxels.h"
-#include "Math/SurfaceGeneration/Voxels/include/Version.h"
-#include "../TestMaterialMap.h"
 #include "../World.h"
-
-template<typename T>
-constexpr auto
-BUFFER_OFFSET(T offset)
-{ return (reinterpret_cast<void *>(offset)); }
-
-std::vector<glm::vec3>
-CalcNormals(std::vector<unsigned int> &pIndices,
-            std::vector<glm::vec3> &pVertices)
-{
-    std::vector<glm::vec3> ret;
-    ret.resize(pVertices.size());
-
-    for(unsigned int i = 0; i < ret.size();++i)
-    {
-        ret[i] = glm::vec3(0,0,0);
-    }
-    for (unsigned int i = 0; i < pIndices.size(); i += 3)
-    {
-        unsigned int Index0 = pIndices[i];
-        unsigned int Index1 = pIndices[i + 1];
-        unsigned int Index2 = pIndices[i + 2];
-        glm::vec3    v1     = pVertices[Index1] - pVertices[Index0];
-        glm::vec3    v2     = pVertices[Index2] - pVertices[Index0];
-        glm::vec3    Normal = glm::cross(v1, v2);
-        Normal = glm::normalize(Normal);
-
-        ret[Index0] += Normal;
-        ret[Index1] += Normal;
-        ret[Index2] += Normal;
-    }
-
-    for (unsigned int i = 0; i < pVertices.size(); i++)
-    {
-        ret[i] = glm::normalize(ret[i]);
-    }
-
-    return ret;
-}
-
 
 namespace Cosmo
 {
@@ -113,29 +56,6 @@ RenderSystem::init(World *manager)
               .exp              = 0.5f;
 
 
-    //test mesh
-
-    EntityID         testID = m_world->getManager()
-                                     ->createNewEntity();
-    Components::Mesh &m     = m_world->getManager()
-                                     ->addComponent<Components::Mesh>(testID);
-    m.loadMesh("tree.obj");
-
-    m_world->getManager()
-           ->addComponent<Components::Position>(testID)
-           .set(0.0f, 0.0f, 0.0f, 1.0f);
-
-    m_world->getManager()
-           ->finalizeEntity(testID);
-
-
-    //marching cubes
-
-    EntityID id = m_world->getManager()
-                         ->createNewEntity();
-    m_world->getManager()
-           ->addComponent<Components::Mesh>(id);
-
     initScreenSpaceQuad();
 
     m_screenSize = glm::vec3({float(m_window->getSize()
@@ -172,6 +92,7 @@ RenderSystem::init(World *manager)
 
     m_lightingPassProgram.addUniform("gScreenSize", &m_screenSize);
 
+    b          = 0.010f;
     c          = 0.0001f;
     m_fogColor = glm::vec3(144.0f / 255.0f, 202.0f / 255.0f, 249.0f / 255.0f);
     m_lightingPassProgram.addUniform("b", &b);
@@ -197,7 +118,7 @@ RenderSystem::initScreenSpaceQuad()
     glGenBuffers(1, &m_vboScreenSpaceQuad);
     glBindBuffer(GL_ARRAY_BUFFER, m_vboScreenSpaceQuad);
     glBufferData(GL_ARRAY_BUFFER, 18 * sizeof(float), screenspacequad, GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, BUFFER_OFFSET(0));
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
 }
 
 //-----------------------------------------------------------------------------
@@ -206,10 +127,9 @@ void
 RenderSystem::onUpdate()
 {
     //    glPolygonMode(GL_FRONT_AND_BACK,GL_LINE);
-    glClearColor(m_fogColor.x, m_fogColor.y, m_fogColor.z, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
     this->geometryPass();
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
 
     this->beginLightingPass();
     this->lightingPass();

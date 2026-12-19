@@ -100,6 +100,11 @@ main()
         vec3 WorldPos = texture(gPositionMap, TexCoord).xyz;
         vec3 Color = texture(gColorMap, TexCoord).xyz;
         vec3 Normal = texture(gNormalMap, TexCoord).xyz;
+        // The cleared normal attachment marks pixels above the horizon.
+        if (dot(Normal, Normal) == 0.0) {
+            FragColor = vec4(fogColor * 0.75, 1.0);
+            return;
+        }
         Normal = normalize(Normal);
         float distance = distance(WorldPos,gEyeWorldPos);
 

@@ -16,7 +16,7 @@ class TerrainSpawner
 {
 public: //methods
 
-    void init(World *manager) override;
+    void init(ComponentPoolManager *manager) override;
 
     void spawn() override;
 
@@ -40,7 +40,7 @@ private: //methods
 
 private: //variables
 
-    World* m_world;
+    ComponentPoolManager *m_manager;
     MathLib::PerlinNoise generator;
     Terrain::Chunk *m_chunk;
     std::vector<EntityID> m_chunkIDs;

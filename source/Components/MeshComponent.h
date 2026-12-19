@@ -6,9 +6,10 @@
 #include "../../glm-0.9.9.3/glm/vec3.hpp"
 #include <vector>
 
-#include "assimp/mesh.h"
-#include "assimp/scene.h"
 #include <GL/glew.h>
+struct aiMesh;
+struct aiScene;
+
 namespace Cosmo
 {
 

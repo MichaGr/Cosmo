@@ -25,13 +25,13 @@ private: //methods
     void initGLEW();
 
 private: //variables
+    std::unique_ptr<sf::RenderWindow> m_window;
     std::unique_ptr<World>            m_world;
     bool                              m_running;
-    std::unique_ptr<sf::RenderWindow> m_window;
     sf::Clock                         clock;
 
-    float m_totalFrameTime;
-    float m_totalFrames;
+    float m_totalFrameTime = 0.0f;
+    float m_totalFrames = 0.0f;
 };
 
 } //namespace Cosmo

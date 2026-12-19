@@ -15,7 +15,6 @@
 #include "../Rendering/Lighting/DirectionalLight.h"
 #include "../Rendering/Lighting/PointLight.h"
 #include "Components/MeshComponent.h"
-#include "../Math/SurfaceGeneration/DualMarchingCubes/dualmc.h"
 
 namespace Cosmo
 {
@@ -67,29 +66,6 @@ private: //variables
     DirectionalLight dirLight;
     PointLight       pointLight;
 
-    /// struct for volume data information
-    struct Volume
-    {
-        // volume grid extents
-        int32_t            dimX;
-        int32_t            dimY;
-        int32_t            dimZ;
-        // bit depth, should be 8 or 16
-        int32_t            bitDepth;
-        /// volume data
-        std::vector<float> data;
-    };
-
-    /// example volume
-    Volume volume;
-
-    std::vector<dualmc::Vertex> dualmcVertices;
-    std::vector<dualmc::Quad>   dualmcQuad;
-
-    std::vector<glm::vec3>    dVertices;
-    std::vector<unsigned int> dIndices;
-    std::vector<glm::vec3>    dColors;
-    std::vector<glm::vec3>    dNormals;
     float                     b;
     float                     c;
     glm::vec3                 m_fogColor;

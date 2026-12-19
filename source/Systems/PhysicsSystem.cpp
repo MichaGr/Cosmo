@@ -8,7 +8,7 @@
 
 #include <iostream>
 #include <omp.h>
-#include <bullet/btBulletDynamicsCommon.h>
+#include <btBulletDynamicsCommon.h>
 namespace Cosmo
 {
 

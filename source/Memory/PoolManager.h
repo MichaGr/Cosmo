@@ -16,7 +16,6 @@
 #include "../Components/ViewComponent.h"
 #include "../Terrain/Chunk.h"
 #include "Pool.h"
-#include <omp.h>
 
 namespace BitsetHelper
 {
